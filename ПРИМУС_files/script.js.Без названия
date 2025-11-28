@@ -1,0 +1,786 @@
+BX.ready(() => {
+
+    document.documentElement.style.setProperty('--dvh', (window.innerHeight * 0.01).toString())
+
+    const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true
+    });
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    function update(time) {
+        lenis.raf(time);
+        ScrollTrigger.update();
+        requestAnimationFrame(update);
+    }
+
+    requestAnimationFrame(update);
+
+    function initAnimations() {
+
+        const fadeLeftElements = document.querySelectorAll('[data-animation="fadeLeftIn"]');
+        const fadeRightElements = document.querySelectorAll('[data-animation="fadeRightIn"]');
+
+        ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+
+        fadeLeftElements.forEach(element => {
+            gsap.fromTo(element,
+                {
+                    opacity: 0,
+                    x: 20,
+                    duration: 0
+                },
+                {
+                    opacity: 1,
+                    x: 0,
+                    duration: 1.2,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: element,
+                        start: "top 85%",
+                        end: "bottom 15%",
+                        toggleActions: "play none none reverse",
+                        markers: false
+                    }
+                }
+            );
+        });
+
+        fadeRightElements.forEach(element => {
+            gsap.fromTo(element,
+                {
+                    opacity: 0,
+                    x: -20,
+                    duration: 0
+                },
+                {
+                    opacity: 1,
+                    x: 0,
+                    duration: 1.2,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: element,
+                        start: "top 85%",
+                        end: "bottom 15%",
+                        toggleActions: "play none none reverse",
+                        markers: false
+                    }
+                }
+            );
+        });
+
+
+        const parallaxImgContainers = document.querySelectorAll('[data-parallax="parallax-img"]');
+
+        parallaxImgContainers.forEach(parallaxImgContainer => {
+            const image = parallaxImgContainer.querySelector('img');
+            const direction = parallaxImgContainer.dataset.direction || 'normal';
+
+            gsap.fromTo(image,
+                {y: (direction === 'reverse') ? '6%' : '-6%'},
+                {
+                    y: (direction === 'reverse') ? '-6%' : '6%',
+                    scrollTrigger: {
+                        trigger: parallaxImgContainer,
+                        start: 'top 90%',
+                        end: 'bottom top',
+                        scrub: true,
+                    },
+                }
+            );
+
+        });
+
+        const parallaxImgBlocks = document.querySelectorAll('[data-animation="parallax-block"]');
+        parallaxImgBlocks.forEach(parallaxImgBlock => {
+
+            const direction = parallaxImgBlock.dataset.direction || 'normal';
+
+            gsap.fromTo(parallaxImgBlock,
+                {y: (direction === 'reverse') ? '5%' : '-5%'},
+                {
+                    y: (direction === 'reverse') ? '-5%' : '5%',
+                    scrollTrigger: {
+                        trigger: parallaxImgBlock,
+                        start: 'top 90%',
+                        end: 'bottom top',
+                        scrub: true,
+                    },
+                }
+            );
+        });
+
+        const verticalTextBlocks = document.querySelectorAll('.text_vertical');
+        verticalTextBlocks.forEach(verticalTextBlock => {
+
+            gsap.fromTo(verticalTextBlock,
+                {y: '0'},
+                {
+                    y: '20%',
+                    duration: 2,
+                    scrollTrigger: {
+                        trigger: ".main",
+                        start: "top top",
+                        // end: "+=1000",
+                        scrub: true,
+                        pin: false
+                    },
+                }
+            );
+        });
+
+        const rightTextBlocks = document.querySelectorAll('.right__text');
+        rightTextBlocks.forEach(rightTextBlock => {
+
+            gsap.fromTo(rightTextBlock,
+                {y: 0},
+                {
+                    y: '40%',
+                    duration: 2,
+                    scrollTrigger: {
+                        trigger: ".main",
+                        start: "top top",
+                        end: "bottom center",
+                        scrub: true,
+                        pin: false
+                    },
+                }
+            );
+        });
+
+        const creepingBlock = document.querySelector('[data-animation="creeping"]');
+        if (creepingBlock && window.innerWidth >= 1024) {
+
+            const trigger = document.querySelector(`.${creepingBlock.getAttribute('data-creeping-trigger')}`);
+            console.log(trigger)
+            gsap.to(creepingBlock, {
+                bottom: 0,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: trigger,
+                    start: 'top bottom',
+                    end: 'bottom bottom',
+                    scrub: true,
+                }
+            });
+        }
+
+        setTimeout(() => {
+            ScrollTrigger.refresh();
+        }, 500);
+    }
+
+    setTimeout(() => {
+        initAnimations();
+    }, 1000);
+
+
+    lenis.on('scroll', ScrollTrigger.update);
+
+    // AOS.init({
+    //     disable: 'mobile'
+    // });
+
+    if (BX.GetWindowInnerSize().innerWidth > 1023) {
+        // const rellax = new Rellax('.rellax');
+    }
+
+    BX.style(document.body, 'padding-right', getScrollbarWidth() + 'px');
+
+    const header = document.querySelector('.header');
+    BX.style(header, 'right', getScrollbarWidth() + 'px');
+
+    const menuTop = document.querySelector('.menu__top');
+
+    if (menuTop) {
+        const menuTopLinks = menuTop.querySelectorAll('a');
+        const floatingBlock = menuTop.querySelector('.floating__block');
+
+        if (!floatingBlock || menuTopLinks.length === 0) return;
+
+        floatingBlock.style.transition = 'all 0.3s ease';
+
+        const updateFloatingBlockPosition = (element) => {
+            const rect = element.getBoundingClientRect();
+            const parentRect = menuTop.getBoundingClientRect();
+
+            Object.assign(floatingBlock.style, {
+                width: `${rect.width}px`,
+                left: `${rect.left - parentRect.left}px`
+            });
+        };
+
+        updateFloatingBlockPosition(menuTopLinks[0]);
+
+        menuTopLinks.forEach(link => {
+            link.addEventListener('mouseenter', () => updateFloatingBlockPosition(link));
+        });
+
+        menuTop.addEventListener('mouseleave', () => {
+            updateFloatingBlockPosition(menuTopLinks[0]);
+        });
+
+        const resizeObserver = new ResizeObserver(() => {
+            updateFloatingBlockPosition(menuTopLinks[0]);
+        });
+
+        resizeObserver.observe(menuTop);
+    }
+
+    const magneticButtons = document.querySelectorAll('.magnetic');
+    magneticButtons.forEach((button) => {
+        const magnetic_hit = button.querySelector('.magnetic__hit');
+        const magnetic_inner = button.querySelector('.magnetic__inner');
+        const magnetic_text = button.querySelector('.magnetic__text');
+
+        const originalInnerTransform = magnetic_inner.style.transform;
+        const originalTextTransform = magnetic_text.style.transform;
+
+        BX.bind(magnetic_hit, 'mousemove', function (e) {
+            const position = button.getBoundingClientRect();
+            const x = e.pageX - position.left - position.width / 2;
+            const y = e.pageY - position.top - position.height / 2;
+
+            gsap.killTweensOf([magnetic_inner, magnetic_text]);
+
+            gsap.to(magnetic_inner, {
+                x: x * 0.3,
+                y: y * 0.5,
+                duration: 0.4,
+                ease: "power2.out"
+            });
+
+            gsap.to(magnetic_text, {
+                x: x * 0.05,
+                y: y * 0.15,
+                scale: 1.1,
+                duration: 0.4,
+                ease: "power2.out"
+            });
+        });
+
+        BX.bind(magnetic_hit, 'mouseleave', function (e) {
+            gsap.to(magnetic_inner, {
+                x: 0,
+                y: 0,
+                duration: 0.8,
+                ease: "elastic.out(1, 0.3)"
+            });
+
+            gsap.to(magnetic_text, {
+                x: 0,
+                y: 0,
+                scale: 1,
+                duration: 0.8,
+                ease: "elastic.out(1, 0.3)",
+                onComplete: () => {
+                    magnetic_inner.style.transform = originalInnerTransform;
+                    magnetic_text.style.transform = originalTextTransform;
+                }
+            });
+        });
+
+        BX.bind(button, 'click', function (e) {
+            e.preventDefault();
+            showLoader(100, 0, button.href);
+        });
+    });
+
+    if (!document.documentElement.classList.contains('is__loading')) {
+        mainScriptAfterPreloader();
+    }
+
+    const pageVerify = document.querySelector('.verify') || null;
+    if (pageVerify) {
+        const buttonVerifyOk = pageVerify.querySelector('[data-entity="check_ok"]');
+
+        BX.bind(buttonVerifyOk, 'click', function () {
+            BX.setCookie('BITRIX_SM_VERIFY', 'OK', {expires: 86400, path: '/'});
+            pageVerify.remove();
+
+            document.documentElement.classList.remove('is__loading');
+
+            mainScriptAfterPreloader();
+
+            showLoader();
+        });
+    }
+
+    BX.bind(window, 'load', function () {
+
+        let checkVerify = BX.getCookie('BITRIX_SM_VERIFY');
+
+        if (checkVerify) {
+            showLoader();
+        }
+    });
+
+    const buttonUp = document.querySelector('.button__up');
+
+    BX.bind(buttonUp, 'click', function () {
+
+        let scrollTop = BX.GetWindowScrollPos().scrollTop;
+
+        new BX.easing({
+            duration: 500,
+            start: {scroll: scrollTop},
+            finish: {scroll: 0},
+            transition: BX.easing.makeEaseOut(BX.easing.transitions.quart),
+            step: function (state) {
+                window.scrollTo(0, state.scroll);
+            },
+        }).animate();
+    });
+
+
+    BX.bind(window, 'scroll', function () {
+
+        let header = document.querySelector('.header');
+        let scrollTop = BX.GetWindowScrollPos().scrollTop;
+
+        if (scrollTop > 0 && window.location.pathname !== '/') {
+            BX.addClass(header, 'is__scrolled');
+        } else {
+            BX.removeClass(header, 'is__scrolled');
+        }
+    });
+
+    function resizePageSale() {
+
+        const pageSale = document.querySelector('.page__sale');
+
+        if (pageSale) {
+            const pageSaleRightText = pageSale.querySelector('.page__sale .right__text');
+            const pageSaleFilter = pageSale.querySelector('.page__sale .right__filter');
+            const pageSaleItems = pageSale.querySelector('.page__sale div[data-entity="items"]');
+
+            if (BX.GetWindowInnerSize().innerWidth < 1024) {
+                pageSaleItems.before(pageSaleFilter);
+            } else {
+                pageSaleRightText.before(pageSaleFilter);
+            }
+        }
+    }
+
+    resizePageSale();
+
+    BX.bind(window, 'resize', resizePageSale);
+
+    function resizePagePartnership() {
+
+        const pagePartnership = document.querySelector('.page__partnership');
+
+        if (pagePartnership) {
+            const pagePartnershipForm = pagePartnership.querySelector('.page__partnership .partnership__form');
+            const pagePartnershipColumnRight = pagePartnership.querySelector('.page__partnership .column--right');
+            const pagePartnershipPartners = pagePartnership.querySelector('.page__partnership .partners');
+
+            if (BX.GetWindowInnerSize().innerWidth < 1024) {
+                pagePartnershipColumnRight.append(pagePartnershipForm);
+            } else {
+                pagePartnershipPartners.after(pagePartnershipForm);
+            }
+        }
+    }
+
+    resizePagePartnership();
+
+    BX.bind(window, 'resize', resizePagePartnership);
+
+    const btnMenuOpen = document.querySelector('[data-entity="menu-open"]')
+    const btnMenuClose = document.querySelector('[data-entity="menu-close"]')
+
+    BX.bind(btnMenuOpen, 'click', function () {
+        // menuToggle(0, 100);
+        lenis.stop();
+
+        BX.addClass(btnMenuOpen, 'menu-open');
+        BX.addClass(document.documentElement, 'menu-open');
+
+        const navLi = document.querySelectorAll('.nav__second ul li');
+        for (let i = 0; i < navLi.length; i++) {
+            const navLiItem = navLi[i].querySelector('a.nav__second-link');
+            gsap.fromTo(navLiItem,
+                {
+                    y: '+3%',
+                    opacity: 0,
+                },
+                {
+                    y: '0',
+                    opacity: 1,
+                    duration: 1,
+                    delay: 0.1 * i,
+                    ease: "power4.out",
+                    scrollTrigger: {
+                        trigger: '.menu-open .nav__second',
+                        start: 'top 100%',
+                        end: 'bottom top',
+                    }
+                }
+            );
+        }
+    });
+
+    BX.bind(btnMenuClose, 'click', function () {
+
+        BX.removeClass(document.documentElement, 'menu-open');
+        BX.removeClass(document.documentElement, 'menu-open-closing');
+        BX.removeClass(btnMenuOpen, 'menu-open');
+
+        lenis.start();
+
+        // setTimeout(() => {
+        //     BX.removeClass(document.documentElement, 'menu-open menu-open-closing');
+        //     lenis.start();
+        // }, 900);
+    });
+
+    setCssScrollbarSizeVar();
+
+    const quizChange = document.querySelector('.quiz__change');
+
+    if (quizChange) {
+
+        const quizChangeSubmitButton = quizChange.querySelector('button[type="submit"]');
+        const quizChangeRadioInputs = quizChange.querySelectorAll('input[type="radio"]');
+
+        quizChangeRadioInputs.forEach(function (el, i) {
+            BX.bind(el, 'change', function () {
+                quizChangeSubmitButton.disabled = false;
+            });
+        });
+
+        BX.bind(quizChange, 'submit', function (e) {
+
+            e.preventDefault();
+
+            let quizType = false;
+            let selectedRadioQuiz = quizChange.querySelector('input[type="radio"]:checked').value;
+
+            if (selectedRadioQuiz) {
+                quizType = selectedRadioQuiz;
+            }
+
+            if (!quizType) return;
+
+
+            BX.ajax({
+                url: '/local/ajax/quiz.php',
+                data: {'QUIZ_TYPE': quizType},
+                method: 'POST',
+                processData: true,
+                onsuccess: function (result) {
+
+                    if (!result)
+                        return;
+
+                    let processed = BX.processHTML(result, false),
+                        quizForm = document.querySelector('.quiz__form');
+
+                    quizForm.innerHTML = '';
+                    quizForm.innerHTML = processed.HTML;
+
+                    BX.show(quizForm);
+
+                    let finishScrollY = BX.pos(quizForm, true).top - 65;
+
+                    new BX.easing({
+                        duration: 300,
+                        start: {scrollY: BX.GetWindowScrollPos().scrollTop},
+                        finish: {scrollY: finishScrollY},
+                        transition: BX.easing.transitions.cubic,
+                        step: function (state) {
+                            window.scrollTo(0, state.scrollY);
+                        },
+                        complete: BX.proxy(function () {
+
+                        }, this)
+
+                    }).animate();
+
+                },
+                onfailure: function (data) {
+                    console.error(data);
+                }
+            });
+        });
+    }
+
+
+    const changeBeer = document.querySelector('.change__beer');
+    if (changeBeer) {
+
+        function setChangeListWidth() {
+
+            const changeList = document.querySelector('.change__list'),
+                headerPageContainer = document.querySelector('.header > .page__container');
+
+            let width = BX.pos(headerPageContainer).right - BX.pos(changeList).left;
+            BX.style(changeList, {
+                'width': 'calc(' + width + 'px - ' + window.getComputedStyle(headerPageContainer).paddingRight + ')'
+            });
+        }
+
+        setChangeListWidth();
+        BX.bind(window, 'resize', setChangeListWidth);
+
+        const changeSelect = changeBeer.querySelector('.custom__select');
+        const changeList = changeBeer.querySelector('.change__list');
+
+        BX.hide(changeList);
+
+        const jQchangeList = $(changeList);
+
+        BX.bind(changeSelect, 'click', function () {
+            jQchangeList.slideToggle(400);
+        });
+
+        BX.bind(document, 'click', function (e) {
+
+            const withinBoundaries = e.composedPath().includes(changeBeer);
+
+            if (!withinBoundaries) {
+                jQchangeList.slideUp(400);
+            }
+        });
+
+        BX.bind(document, 'keydown', function (e) {
+
+            if (e.keyCode === 27) {
+                jQchangeList.slideUp(400);
+            }
+        });
+    }
+
+    const itemsCount = document.querySelector('[data-entity="items-count"]');
+
+    if (itemsCount) {
+
+        const headingH1 = document.querySelector('.heading h1');
+
+        headingH1.appendChild(itemsCount);
+    }
+
+    function reGroupContactsControl() {
+
+        let pageContacts = document.querySelector('.page__contacts');
+
+        if (!pageContacts)
+            return;
+
+        let headerLogo = pageContacts.querySelector('.page__contacts .header .logo');
+        let menuTop = pageContacts.querySelector('.page__contacts .menu__top');
+        let mainLeft = pageContacts.querySelector('.page__contacts .main .left');
+
+        if (BX.GetWindowInnerSize().innerWidth < 1024) {
+            mainLeft.prepend(menuTop);
+        } else {
+            headerLogo.after(menuTop);
+        }
+    }
+
+    reGroupContactsControl();
+    BX.bind(window, 'resize', reGroupContactsControl);
+
+
+    const techElements = document.querySelectorAll('[data-tech]');
+    const timeline = document.querySelector('.timeline');
+
+    if (techElements.length && timeline) {
+        techElements.forEach(element => {
+            element.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                const techValue = this.getAttribute('data-tech');
+
+                // timeline.innerHTML = '<div class="loading">Загрузка...</div>';
+                timeline.innerHTML = '';
+
+                document.querySelectorAll('[data-tech]').forEach(b => {
+                    b.classList.remove('active');
+                });
+
+                this.classList.add('active');
+
+                BX.ajax({
+                    url: '/include/technology_timeline.php',
+                    method: 'POST',
+                    data: {
+                        tech: techValue,
+                        sessid: BX.bitrix_sessid()
+                    },
+                    dataType: 'html',
+                    onsuccess: function (data) {
+                        timeline.innerHTML = data;
+
+                        setTimeout(() => {
+                            initAnimations();
+                        }, 100);
+                    },
+                    onfailure: function (data) {
+                        timeline.innerHTML = '<div class="error">Ошибка загрузки данных</div>';
+                        console.error('AJAX error:', data);
+                    }
+                });
+            });
+        });
+    }
+
+    if (('; ' + document.cookie).split(`; COOKIE_ACCEPT=`).pop().split(';')[0] !== '1') {
+
+        const cookiesNotify = document.getElementById('cookies-notify');
+
+        if (cookiesNotify) {
+            BX.addClass(cookiesNotify, 'is__show');
+        }
+    }
+
+    const titleChars = document.querySelectorAll('[data-splitting="chars"]');
+    titleChars.forEach(titleChar => {
+        const char = new SplitType(titleChar.querySelector('p'), {types: 'words, chars'});
+    });
+    const titleLines = document.querySelectorAll('[data-splitting="line"]');
+    titleLines.forEach(titleLine => {
+        const line = new SplitType(titleLine, {types: 'lines, words'});
+    });
+
+    function mainScriptAfterPreloader() {
+
+        const generalPage = document.querySelector('.page__main');
+        if (generalPage) {
+            const generalTitleWords = generalPage.querySelectorAll('.page__main-beer__title div.word');
+            generalTitleWords.forEach(generalTitleWord => {
+                if (generalTitleWords.length > 0) {
+                    gsap.fromTo(generalTitleWord,
+                        {
+                            y: '+5%',
+                            opacity: 0,
+                            rotate: '20deg',
+                            transformOrigin: "0 50%"
+                        },
+                        {
+                            y: '0',
+                            opacity: 1,
+                            rotate: '0',
+                            duration: 1,
+                            delay: 0.2,
+                            ease: "power4.out",
+                            scrollTrigger: {
+                                trigger: generalTitleWord,
+                                start: 'top 100%',
+                                end: 'bottom top',
+                            },
+                        },
+                    );
+                }
+            });
+        }
+    }
+});
+
+function showLoader(start = 0, finish = 100, location = '') {
+
+    const preloader = document.querySelector('.preloader');
+    const header = document.querySelector('.header');
+
+    let preloaderEasing = new BX.easing({
+        duration: 300,
+        start: {'clip_path': start},
+        finish: {'clip_path': finish},
+        transition: BX.easing.transitions.quart,
+        step: function (state) {
+            if (start < finish) {
+                BX.style(preloader, 'clip-path', 'inset(0% 0% ' + state.clip_path + '%)');
+            } else {
+                BX.style(preloader, 'clip-path', 'inset(' + state.clip_path + '% 0% 0%)');
+            }
+        },
+        complete: function () {
+
+            if (location) {
+                window.location.href = location;
+            } else {
+                BX.removeClass(document.documentElement, 'is__loading');
+
+                BX.style(header, 'right', 0);
+                BX.style(document.body, 'padding-right', 0);
+
+                if (BX.GetWindowInnerSize().innerWidth > 1023) {
+                    const tl = gsap.timeline();
+
+                    tl.to('.page__main-beer__logo', {
+                        duration: 0.3,
+                        opacity: 1,
+                        y: 0,
+                        ease: 'power2.out'
+                    }, '+=0.3').to('.page__main-beer__title', {
+                        duration: 0.6,
+                        opacity: 1,
+                        y: 0,
+                        ease: 'power2.out'
+                    }, '+=0.1');
+                }
+
+            }
+        }
+    });
+
+    preloaderEasing.animate();
+}
+
+function getScrollbarWidth() {
+
+    let tmpDiv = BX.create('div');
+
+    BX.style(tmpDiv, {
+        'overflowY': 'scroll',
+        'width': '50px',
+        'height': '50px',
+    });
+
+    document.body.append(tmpDiv);
+    let scrollWidth = tmpDiv.offsetWidth - tmpDiv.clientWidth;
+
+    tmpDiv.remove();
+
+    return scrollWidth;
+}
+
+function setCssScrollbarSizeVar() {
+
+    let style = BX.create('style', {
+        attrs: {
+            'type': 'text/css'
+        }
+    });
+
+    style.textContent = ':root {--scrollbar-width: ' + getScrollbarWidth() + 'px}';
+
+    document.head.appendChild(style);
+}
+
+function acceptCookies() {
+    try {
+        // 1. Устанавливаем cookie с флагом согласия
+        const expiryDate = new Date();
+        expiryDate.setFullYear(expiryDate.getFullYear() + 1); // +1 год
+
+        document.cookie = `COOKIE_ACCEPT=1; path=/; expires=${expiryDate.toUTCString()}; SameSite=Lax`;
+
+        // 2. Удаляем уведомление (с проверкой существования элемента)
+        const cookieNotifyElement = document.getElementById('cookies-notify');
+        if (cookieNotifyElement) {
+            cookieNotifyElement.remove();
+        } else {
+            console.warn('Элемент cookies-notify не найден');
+        }
+
+        // 3. (Опционально) Можно добавить событие или callback
+        document.dispatchEvent(new Event('cookiesAccepted'));
+
+    } catch (error) {
+        console.error('Ошибка при обработке принятия cookies:', error);
+    }
+}

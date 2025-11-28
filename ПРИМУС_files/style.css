@@ -1,0 +1,85 @@
+/*.nav__main-menu {*/
+/*    margin: 0;*/
+/*    padding: 0;*/
+/*    list-style: none;*/
+/*    display: flex;*/
+/*    flex-direction: column;*/
+/*    opacity: 0;*/
+/*    transform: translateY(35px);*/
+/*    transition: opacity .3s ease-out, transform .3s ease-out;*/
+/*}*/
+
+/*@media (max-width: 1023px) {*/
+/*    .nav__main-menu {*/
+/*        padding-top: 40px;*/
+/*        padding-bottom: 40px;*/
+/*    }*/
+
+/*    .nav__main-menu:before,*/
+/*    .nav__main-menu:after {*/
+/*        content: '';*/
+/*        display: block;*/
+/*        width: 100vw;*/
+/*        height: 1px;*/
+/*        background-color: var(--maroon-3);*/
+/*        position: absolute;*/
+/*        left: 50%;*/
+/*        transform: translateX(-50%);*/
+/*    }*/
+
+/*    .nav__main-menu:before {*/
+/*        top: 0;*/
+/*    }*/
+
+/*    .nav__main-menu:after {*/
+/*        bottom: 0;*/
+/*    }*/
+/*}*/
+
+/*html.menu-open .nav__main-menu {*/
+/*    opacity: 1;*/
+/*    transform: translateY(0);*/
+/*    transition: opacity .9s ease-in, transform .9s ease-in;*/
+/*}*/
+
+/*html.menu-open.menu-open-closing .nav__main-menu {*/
+/*    opacity: 0;*/
+/*    transform: translateY(35px);*/
+/*    transition: opacity .3s ease-out, transform .3s ease-out;*/
+/*}*/
+
+/*.nav__main-menu li {*/
+/*    display: inline-flex;*/
+/*    margin-bottom: 30px;*/
+/*}*/
+
+/*.nav__main-menu li:last-child {*/
+/*    margin-bottom: 0;*/
+/*}*/
+
+/*.nav__main-menu li a {*/
+/*    color: var(--white);*/
+/*    font-size: 15px;*/
+/*    font-style: normal;*/
+/*    font-weight: 400;*/
+/*    line-height: normal;*/
+/*    text-transform: uppercase;*/
+/*    text-decoration: none;*/
+/*    display: inline-flex;*/
+/*    transition: color .3s ease-in-out;*/
+/*}*/
+
+/*@media (min-width: 1024px) {*/
+/*    .nav__main-menu li a {*/
+/*        color: var(--gold-dark);*/
+/*    }*/
+/*}*/
+
+/*@media (min-width: 1900px) {*/
+/*    .nav__main-menu li a {*/
+/*        font-size: 20px;*/
+/*    }*/
+/*}*/
+/*.nav__main-menu li a:hover {*/
+/*    color: var(--gold);*/
+/*}*/
